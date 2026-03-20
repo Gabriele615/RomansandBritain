@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Romans and Britain - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+            margin: 0;
+            user-select: none;
+        }
+
+        .roman-header {
+            background-color: #e11d48;
+            color: white;
+            padding: 2rem 4rem;
+            display: inline-block;
+            font-family: 'Cinzel', serif;
+            transform: skew(-10deg);
+            box-shadow: 12px 12px 0px rgba(0,0,0,0.4);
+        }
+
+        .roman-header span {
+            display: block;
+            transform: skew(10deg);
+        }
+
+        .video-header {
+            background-color: #e11d48;
+            color: white;
+            padding: 1.5rem 3rem;
+            display: inline-block;
+            font-family: 'Cinzel', serif;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 20px rgba(225, 29, 72, 0.4);
+        }
+
+        .slide-container {
+            display: none;
+            min-height: 100vh;
+            width: 100vw;
+            padding: 3rem;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .slide-active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Stile Simboli Eleganti (Ingranditi) */
+        .symbol-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 4px solid #334155;
+            border-radius: 3rem;
+            padding: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .symbol-icon {
+            width: 240px;
+            height: 240px;
+            color: #e11d48;
+            stroke-width: 1.5;
+        }
+
+        /* Tooltip per le traduzioni */
+        .tooltip {
+            position: relative;
+            border-bottom: 3px solid #fbbf24;
+            cursor: help;
+            color: #fbbf24;
+            font-weight: 700;
+            transition: background 0.3s;
+        }
+
+        .tooltip:hover {
+            background-color: rgba(251, 191, 36, 0.2);
+        }
+
+        .tooltip::after {
+            content: attr(data-translate);
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #e11d48;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 1.4rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease-in-out;
+            z-index: 100;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.4);
+            font-family: 'Inter', sans-serif;
+            pointer-events: none;
+            font-weight: bold;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Drag and Drop Design (Ingranditi) */
+        .drag-bank {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            border: 3px dashed #475569;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            min-height: 100px;
+            width: 100%;
+        }
+
+        .drag-item {
+            background: #e11d48;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: grab;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            box-shadow: 0 6px 0px #881337;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .drag-item:active {
+            cursor: grabbing;
+            transform: translateY(4px);
+            box-shadow: 0 2px 0px #881337;
+        }
+
+        .drop-zone {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 160px;
+            height: 50px;
+            border-bottom: 4px solid #e11d48;
+            vertical-align: middle;
+            margin: 0 8px;
+            text-align: center;
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 4px 4px 0 0;
+            transition: background-color 0.2s, border-color 0.2s;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .drop-zone.hover-active {
+            background-color: rgba(225, 29, 72, 0.4);
+        }
+
+        /* Pulsanti di navigazione (SOLO AVANTI e INDIETRO) */
+        .nav-btn {
+            background-color: #e11d48;
+            color: white;
+            padding: 1.25rem 4rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            font-size: 1.75rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 6px 0px #881337;
+        }
+
+        .nav-btn:hover {
+            background-color: #be123c;
+            transform: translateY(2px);
+            box-shadow: 0 4px 0px #881337;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            color: #94a3b8;
+            padding: 1.25rem 4rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            font-size: 1.75rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 3px solid #475569;
+        }
+
+        .back-btn:hover {
+            border-color: #cbd5e1;
+            color: white;
+        }
+
+        /* Canvas Game Container */
+        canvas {
+            background-color: #0f172a;
+            border-radius: 1rem;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+        }
+        
+        .mcq-btn {
+            background-color: #334155;
+            border: 3px solid #475569;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .mcq-btn:hover {
+            background-color: #475569;
+        }
+        
+        /* Stile Inputs Cruciverba */
+        .cw-input:focus {
+            background-color: rgba(225, 29, 72, 0.3);
+            border-color: #e11d48;
+        }
+    </style>
+</head>
+<body>
+
+<!-- AUDIO EPICO DI SOTTOFONDO E PULSANTE -->
+<audio id="bg-music" loop>
+    <!-- Traccia epica da Wikimedia Commons -->
+    <source src="https://upload.wikimedia.org/wikipedia/commons/8/85/Holst-_mars.ogg" type="audio/ogg">
+</audio>
+<button id="music-toggle" onclick="toggleMusic()" class="fixed top-6 right-6 z-50 bg-slate-800/80 text-white p-4 rounded-full border-2 border-slate-600 hover:bg-slate-700 transition-all shadow-xl backdrop-blur-sm cursor-pointer">
+    <i data-lucide="volume-x" style="width: 28px; height: 28px;"></i>
+</button>
+
+<!-- SCHERMATA 1: INTRODUZIONE -->
+<div id="slide-1" class="slide-container slide-active">
+    <div class="w-[95%] max-w-[1600px] grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+        <div class="space-y-10 text-center md:text-left">
+            <div class="roman-header">
+                <span class="text-7xl uppercase font-black">The Romans <br>and Britain</span>
+            </div>
+            <div class="space-y-6">
+                <h2 class="text-4xl font-bold leading-tight">
+                    Welcome, Legionaries! Today we are going to explore the fascinating history of Roman Britain.
+                </h2>
+                <p class="text-3xl text-rose-400 italic font-medium">
+                    (Benvenuti, Legionari! Oggi esploreremo l'affascinante storia della Britannia romana.)
+                </p>
+            </div>
+        </div>
+        <div class="flex flex-col items-center">
+            <div class="symbol-box">
+                <i data-lucide="landmark" class="symbol-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="mt-16 flex gap-8">
+        <button onclick="goToSlide(2)" class="nav-btn">AVANTI</button>
+    </div>
+</div>
+
+<!-- SCHERMATA 2: VIDEO PROMPT -->
+<div id="slide-2" class="slide-container">
+    <div class="w-[95%] max-w-[1400px] text-center space-y-16">
+        <div class="inline-block">
+            <div class="bg-rose-600 text-white px-10 py-6 inline-block font-serif rounded-2xl shadow-xl mb-6">
+                <h1 class="text-6xl font-black uppercase tracking-tight">Listen carefully to the video!!!</h1>
+            </div>
+            <p class="text-4xl text-rose-400 italic font-serif mt-4">(Diligenter audite pelliculam)</p>
+        </div>
+        <div class="flex justify-center">
+            <div class="symbol-box">
+                <i data-lucide="play-square" class="symbol-icon"></i>
+            </div>
+        </div>
+        <div class="flex justify-center gap-8">
+            <button onclick="goToSlide(1)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(3)" class="nav-btn">AVANTI</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 3: QUIZ VIDEO -->
+<div id="slide-3" class="slide-container">
+    <div class="w-[95%] max-w-[1400px] space-y-10 flex flex-col items-center">
+        <div class="text-center">
+            <h2 class="text-5xl font-bold text-white uppercase tracking-widest mb-4">Quiz Time!</h2>
+            <p class="text-rose-400 text-3xl italic font-medium">Trascina le parole latine negli spazi vuoti corretti!</p>
+        </div>
+
+        <div class="drag-bank" id="word-bank-1">
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="q1_claudius">Claudius</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="q1_boudicca">Boudicca</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="q1_vias">vias</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="q1_poma">poma</div>
+        </div>
+
+        <div class="w-full bg-slate-800 p-12 rounded-[2rem] shadow-2xl border-2 border-slate-700 leading-loose font-serif text-4xl text-center">
+            In AD 43, the emperor 
+            <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="q1_claudius"></div> 
+            invades Britain. <br><br>
+            But the <span class="tooltip" data-translate="resistenza">resistance</span> is strong: queen 
+            <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="q1_boudicca"></div> 
+            leads a <span class="tooltip" data-translate="enorme">huge</span> revolt against Rome. <br><br>
+            Roman soldiers <span class="tooltip" data-translate="costruiscono">build</span> many 
+            <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="q1_vias"></div> 
+            (roads) to connect the province. <br><br>
+            They also <span class="tooltip" data-translate="portano">bring</span> new food, like pears and 
+            <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="q1_poma"></div> 
+            (apples).
+        </div>
+
+        <div class="flex justify-center gap-8 mt-10">
+            <button onclick="goToSlide(2)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(4)" class="nav-btn">AVANTI</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 4: TESTO 1 -->
+<div id="slide-4" class="slide-container">
+    <div class="w-[95%] max-w-[1600px] grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+        <div class="space-y-8">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif mb-8 uppercase tracking-tight">Britannia, the isle of Priteni</h2>
+            <div class="text-3xl leading-[2.2] text-slate-300 space-y-8">
+                <p>
+                    Great Britain is a <span class="tooltip" data-translate="ben nota">well-known</span> island, which is 
+                    situated to the north-west of continental Europe and 
+                    <span class="tooltip" data-translate="comprende">comprises</span> the 
+                    nations of England, Scotland and Wales.
+                </p>
+                <p>
+                    The original word "Priteni" has an ancient Celtic origin, and it was probably used by the Gauls to identify the inhabitants of the British isles.
+                </p>
+                <p>
+                    It was the Romans who used the name Britannia for the first time when they invaded the island and who <span class="tooltip" data-translate="diede">gave</span> its population the name "Britons".
+                </p>
+            </div>
+            <p class="text-xl text-slate-500 mt-6 italic font-bold">Passa il cursore sulle parole sottolineate in giallo.</p>
+        </div>
+        <div class="flex flex-col items-center">
+            <div class="symbol-box">
+                <i data-lucide="map-pinned" class="symbol-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="flex gap-8 mt-16 justify-center items-center w-full">
+        <button onclick="goToSlide(3)" class="back-btn">INDIETRO</button>
+        <button onclick="goToSlide(5)" class="nav-btn">AVANTI</button>
+    </div>
+</div>
+
+<!-- SCHERMATA 5: TESTO 2 -->
+<div id="slide-5" class="slide-container">
+    <div class="w-[95%] max-w-[1600px] grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+        <div class="space-y-8">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif mb-8 uppercase tracking-tight">A difficult conquest</h2>
+            <div class="text-3xl leading-[2.2] text-slate-300 space-y-6">
+                <p>
+                    The Romans <span class="tooltip" data-translate="sbarcarono">landed</span> in Britain for the first time in 55 BC. Julius Caesar, who <span class="tooltip" data-translate="aveva già sottomesso">had already submitted</span> the greatest part of Gaul, decided to organize an expedition and, <span class="tooltip" data-translate="attraversando">getting across</span> the Channel, <span class="tooltip" data-translate="raggiunse">reached</span> the south coast of England.
+                </p>
+                <p>
+                    But the invasion failed because Caesar <span class="tooltip" data-translate="dovette presto tornare">had soon to come back</span> to Gaul to suppress a revolt.
+                </p>
+                <p>
+                    Only after many decades, in 43 AD, emperor Claudius <span class="tooltip" data-translate="ordinò">ordered</span> four legions to invade Britain again and, in the following years, the Romans succeeded in conquering its greatest part, <span class="tooltip" data-translate="scegliendo">choosing</span> the city of Colchester as the capital of the new Roman territories.
+                </p>
+            </div>
+            <p class="text-xl text-slate-500 mt-6 italic font-bold">Passa il cursore sulle parole sottolineate in giallo.</p>
+        </div>
+        <div class="flex flex-col items-center">
+            <div class="symbol-box">
+                <i data-lucide="swords" class="symbol-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="flex gap-8 mt-16 justify-center items-center w-full">
+        <button onclick="goToSlide(4)" class="back-btn">INDIETRO</button>
+        <button onclick="goToSlide(6)" class="nav-btn">AVANTI</button>
+    </div>
+</div>
+
+<!-- SCHERMATA 6: TESTO 3 -->
+<div id="slide-6" class="slide-container">
+    <div class="w-[95%] max-w-[1600px] grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+        <div class="space-y-8">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif mb-8 uppercase tracking-tight">The Britons' resistance</h2>
+            <div class="text-3xl leading-[2.2] text-slate-300 space-y-6">
+                <p>
+                    <span class="tooltip" data-translate="Tuttavia">However</span>, the Romans <span class="tooltip" data-translate="non sottomisero">did not</span> easily <span class="tooltip" data-translate="sottomisero">submit</span> the Britons. <span class="tooltip" data-translate="Infatti">As a matter of fact</span>, during their conquest they <span class="tooltip" data-translate="dovettero affrontare">had to face</span> many <span class="tooltip" data-translate="coraggiosi">brave</span> warriors and to fight against very <span class="tooltip" data-translate="orgogliosi">proud</span> people.
+                </p>
+                <p>
+                    For example, in 61 AD the <span class="tooltip" data-translate="tribù degli Iceni">Iceni tribe</span>, led by queen Boudicca, attacked Camulodunum and the Roman <span class="tooltip" data-translate="fortezza">fortress</span> <span class="tooltip" data-translate="fu bruciata">was burnt</span> to the ground.
+                </p>
+                <p>
+                    Other brave <span class="tooltip" data-translate="capi tribù">chieftains</span> who <span class="tooltip" data-translate="tennero testa">stood up</span> to the Romans were Calgacus, who fought against them at the Battle of Mons Graupius, and Cassivellaunus, who was <span class="tooltip" data-translate="sconfitto">defeated</span> by Caesar during his second <span class="tooltip" data-translate="di razzia">raiding</span> expedition.
+                </p>
+            </div>
+            <p class="text-xl text-slate-500 mt-6 italic font-bold">Passa il cursore sulle parole sottolineate in giallo.</p>
+        </div>
+        <div class="flex flex-col items-center">
+            <div class="symbol-box">
+                <i data-lucide="castle" class="symbol-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="flex gap-8 mt-16 justify-center items-center w-full">
+        <button onclick="goToSlide(5)" class="back-btn">INDIETRO</button>
+        <button onclick="goToSlide(7)" class="nav-btn">AVANTI</button>
+    </div>
+</div>
+
+<!-- SCHERMATA 7: GIOCO D'AZIONE (Survive the Revolt) -->
+<div id="slide-7" class="slide-container">
+    <div class="w-[95%] max-w-[1400px] flex flex-col items-center">
+        <h2 class="text-6xl font-black text-rose-500 uppercase tracking-widest mb-4 font-serif">Survive the Revolt!</h2>
+        <p class="text-2xl text-slate-300 mb-10 text-center max-w-4xl leading-relaxed">
+            Queen Boudicca's army is attacking! Use the <b>Left (⬅️)</b> and <b>Right (➡️)</b> arrow keys on your keyboard to move your shield (🛡️).<br>
+            Dodge the falling Celtic swords (⚔️) to survive the battle!
+        </p>
+
+        <div class="relative bg-slate-900 border-4 border-slate-700 rounded-[2rem] overflow-hidden shadow-2xl" style="width: 1000px; height: 600px;">
+            <canvas id="warGameCanvas" width="1000" height="600"></canvas>
+            
+            <!-- Schermata Game Over Guerra -->
+            <div id="warGameOverScreen" class="absolute inset-0 bg-slate-900/95 hidden flex-col items-center justify-center text-center">
+                <h3 id="warEndTitle" class="text-7xl font-black text-rose-500 mb-6 font-serif">YOU WERE DEFEATED!</h3>
+                <p class="text-white text-3xl mb-12">Survival Time: <span id="warFinalScore" class="font-bold text-yellow-400">0</span> seconds</p>
+                <div class="flex gap-6">
+                    <button onclick="startWarGame()" class="back-btn border-none shadow-none text-2xl">RETRY</button>
+                    <button onclick="goToSlide(8)" class="nav-btn text-2xl">AVANTI</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-8 mt-12">
+            <button onclick="goToSlide(6)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(8)" class="nav-btn">AVANTI (SALTA)</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 8: TESTO 4 -->
+<div id="slide-8" class="slide-container">
+    <div class="w-[95%] max-w-[1600px] grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+        <div class="space-y-8">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif mb-8 uppercase tracking-tight">Roman remains</h2>
+            <div class="text-3xl leading-[2.2] text-slate-300 space-y-6">
+                <p>
+                    The Romans <span class="tooltip" data-translate="hanno lasciato">have left</span> behind some evidence of their presence on the island: Chester, London and Bath are just some of the examples of towns and cities that still retain their Latin origins.
+                </p>
+                <p>
+                    These are together with other significant landmarks, such as Hadrian's <span class="tooltip" data-translate="muro / vallo">wall</span> or the remains of Roman baths, theaters and roads.
+                </p>
+                <p>
+                    But they have also influenced their culture by introducing their food, customs and traditions.
+                </p>
+            </div>
+            <p class="text-xl text-slate-500 mt-6 italic font-bold">Passa il cursore sulle parole sottolineate in giallo.</p>
+        </div>
+        <div class="flex flex-col items-center">
+            <div class="symbol-box">
+                <i data-lucide="building-2" class="symbol-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="flex gap-8 mt-16 justify-center items-center w-full">
+        <button onclick="goToSlide(7)" class="back-btn">INDIETRO</button>
+        <button onclick="goToSlide(9)" class="nav-btn">AVANTI</button>
+    </div>
+</div>
+
+<!-- SCHERMATA 9: TESTO 5 -->
+<div id="slide-9" class="slide-container">
+    <div class="w-[95%] max-w-[1600px] grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+        <div class="space-y-8">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif mb-8 uppercase tracking-tight">Our sources</h2>
+            <div class="text-3xl leading-[2.2] text-slate-300 space-y-6">
+                <p>
+                    Our knowledge about the Roman conquest of Britain comes from the works of some Roman historians:
+                </p>
+                <ul class="list-disc pl-8 space-y-4">
+                    <li><i>De bello Gallico</i>, a <span class="tooltip" data-translate="commentario">commentary</span> <span class="tooltip" data-translate="scritto">written</span> by Julius Caesar between 58 and 50 BC, where the author dedicates some chapters to the first two Roman landings in Britain;</li>
+                    <li><i>Agricola</i>, a monography written by Tacitus in 98 AD circa, where the author tells us about the military campaigns of the Romans <span class="tooltip" data-translate="guidati">led</span> by general Julius Agricola;</li>
+                    <li>the <i>Annals</i>, a historiographical work written by the same author in 114-120 AD, which also deals with the story of queen Boudicca and other brave Britons' warriors.</li>
+                </ul>
+            </div>
+            <p class="text-xl text-slate-500 mt-6 italic font-bold">Passa il cursore sulle parole sottolineate in giallo.</p>
+        </div>
+        <div class="flex flex-col items-center">
+            <div class="symbol-box">
+                <i data-lucide="book-open" class="symbol-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="flex gap-8 mt-16 justify-center items-center w-full">
+        <button onclick="goToSlide(8)" class="back-btn">INDIETRO</button>
+        <button onclick="goToSlide(10)" class="nav-btn">AVANTI</button>
+    </div>
+</div>
+
+<!-- SCHERMATA 10: SUMMARY MATCH -->
+<div id="slide-10" class="slide-container">
+    <div class="w-[95%] max-w-[1400px] space-y-12 flex flex-col items-center">
+        <div class="text-center">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif uppercase tracking-widest mb-4">Historical Summary</h2>
+            <p class="text-slate-300 text-3xl italic">Trascina i personaggi storici accanto alle loro azioni!</p>
+        </div>
+
+        <div class="drag-bank" id="word-bank-2">
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="q2_caesar">Julius Caesar</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="q2_claudius">Claudius</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="q2_boudicca">Boudicca</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="q2_tacitus">Tacitus</div>
+        </div>
+
+        <div class="w-full flex flex-col gap-8 bg-slate-800 p-12 rounded-[2rem] shadow-2xl border-2 border-slate-700 text-3xl text-white leading-relaxed">
+            <div class="flex items-center justify-between border-b border-slate-600 pb-6">
+                <span>1. Organized the first expeditions to Britain in 55 BC.</span>
+                <div class="drop-zone h-14 w-64" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="q2_caesar"></div>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-6">
+                <span>2. Ordered four legions to invade Britain in 43 AD.</span>
+                <div class="drop-zone h-14 w-64" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="q2_claudius"></div>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-6">
+                <span>3. Brave queen of the Iceni who attacked Camulodunum.</span>
+                <div class="drop-zone h-14 w-64" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="q2_boudicca"></div>
+            </div>
+            <div class="flex items-center justify-between">
+                <span>4. Roman historian who wrote the 'Agricola' and the 'Annals'.</span>
+                <div class="drop-zone h-14 w-64" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="q2_tacitus"></div>
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-8 mt-12">
+            <button onclick="goToSlide(9)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(11)" class="nav-btn">AVANTI</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 11: VOCAB MATCH 1 -->
+<div id="slide-11" class="slide-container">
+    <div class="w-[95%] max-w-[1600px] space-y-8 flex flex-col items-center">
+        <div class="text-center">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif uppercase tracking-widest mb-4">Learning Vocabulary 1</h2>
+            <p class="text-slate-300 text-3xl italic">Trascina le parole in inglese accanto ai sostantivi latini!</p>
+        </div>
+
+        <div class="drag-bank flex-wrap gap-4 p-6 w-full" id="word-bank-vocab">
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_firmness">firmness</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_family">family</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_chariot">chariot</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_hair">hair</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_tunic">tunic</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_helmet">helmet</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_history">history</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_spear">spear</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_woman">woman</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_daughter">daughter</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_britain">Great Britain</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_boot">boot</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_land">land</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_battle">battle</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_queen">queen</div>
+            <div class="drag-item text-xl py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="v_armour">armour</div>
+        </div>
+
+        <div class="w-full grid grid-cols-2 gap-x-16 gap-y-4 bg-slate-800 p-8 rounded-3xl shadow-2xl border-2 border-slate-700 text-white text-2xl">
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">biga, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_chariot"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">galea, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_helmet"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">Britannia, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_britain"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">hasta, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_spear"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">caliga, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_boot"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">historia, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_history"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">coma, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_hair"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">lorica, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_armour"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">constantia, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_firmness"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">pugna, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_battle"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">familia, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_family"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">regina, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_queen"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">femina, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_woman"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">terra, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_land"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">filia, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_daughter"></div></div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-3"><span class="italic font-serif">tunica, -ae</span><div class="drop-zone w-40 h-10 text-xl" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="v_tunic"></div></div>
+        </div>
+
+        <div class="flex justify-center gap-8 mt-8">
+            <button onclick="goToSlide(10)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(12)" class="nav-btn">AVANTI</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 12: GIOCO LATINO (Catch the Translation) -->
+<div id="slide-12" class="slide-container">
+    <div class="w-[95%] max-w-[1400px] flex flex-col items-center">
+        <h2 class="text-6xl font-black text-rose-500 uppercase tracking-widest mb-4 font-serif">Catch the Translation!</h2>
+        <p class="text-2xl text-slate-300 mb-10 text-center max-w-4xl leading-relaxed">
+            Guarda la parola latina in alto. Usa le freccette (<b>⬅️ / ➡️</b>) per muovere lo scudo (🛡️).<br>
+            Cattura la traduzione esatta (Inglese / Italiano) e schiva quelle sbagliate! <br>
+            L'ordine è: <span class="font-bold text-yellow-400">caliga, -ae; galea, -ae; constantia, -ae; coma, -ae; lorica, -ae</span>. Se sbagli, si ricomincia da capo!
+        </p>
+
+        <div class="relative bg-slate-900 border-4 border-slate-700 rounded-[2rem] overflow-hidden shadow-2xl" style="width: 1000px; height: 600px;">
+            <canvas id="latinGameCanvas" width="1000" height="600"></canvas>
+            
+            <!-- Schermata Vittoria -->
+            <div id="latinGameOverScreen" class="absolute inset-0 bg-slate-900/95 hidden flex-col items-center justify-center text-center">
+                <h3 class="text-7xl font-black text-green-500 mb-6 font-serif">VITTORIA!</h3>
+                <p class="text-white text-3xl mb-12">Hai completato la sequenza con successo!</p>
+                <div class="flex gap-6">
+                    <button onclick="startLatinGame()" class="back-btn border-none shadow-none text-2xl">RIGIOCA</button>
+                    <button onclick="goToSlide(13)" class="nav-btn text-2xl">AVANTI</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-8 mt-12">
+            <button onclick="goToSlide(11)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(13)" class="nav-btn">AVANTI (SALTA)</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 13: CLOZE TEXT (Boudicca) -->
+<div id="slide-13" class="slide-container">
+    <div class="w-[95%] max-w-[1600px] space-y-8 flex flex-col items-center">
+        <div class="text-center">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif uppercase tracking-widest mb-4">Cloze Text Reading</h2>
+            <p class="text-slate-300 text-3xl italic">Riempi gli spazi vuoti con la traduzione in Latino delle parole in grassetto!</p>
+        </div>
+
+        <div class="drag-bank flex-wrap gap-4 p-6" id="word-bank-cloze">
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_statua">statua</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_femina">femina</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_historia">historia</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_britannia">Britannia</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_regina">regina</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_terra">terra</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_familia">familia</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_filiae">filiae</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_pugna">pugna</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_galea">galea</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_lorica">lorica</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_caligae">caligae</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_tunica">tunica</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_coma">coma</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_biga">biga</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_hasta">hasta</div>
+            <div class="drag-item text-lg py-2 px-4 h-auto" draggable="true" ondragstart="drag(event)" id="c_constantia">constantia</div>
+        </div>
+
+        <div class="w-full bg-slate-800 p-10 rounded-[2rem] shadow-2xl border-2 border-slate-700 text-white text-2xl leading-[3.5rem] max-h-[600px] overflow-y-auto">
+            <p class="mb-6">
+                If you travel to London and if you get across Westminster bridge, at its far end on the north bank, you might see the <b>statue</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_statua"></div> of a famous <b>woman</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_femina"></div>, linked to the ancient <b>history</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_historia"></div> of <b>Great Britain</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_britannia"></div>: <b>queen</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_regina"></div> Boudicca.
+            </p>
+            <p class="mb-6">
+                She lived in the first century AD, a period in which the Romans tried to keep under control a <b>land</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_terra"></div> that had been conquered only some decades before. Boudicca became the queen of the Iceni tribe after the Romans had brutalized her <b>family</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_familia"></div>: they had killed her husband and her <b>daughters</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_filiae"></div> had been raped.
+            </p>
+            <p class="mb-6">
+                According to some Roman historians, Boudicca fiercely led her people in a <b>battle</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_pugna"></div> against the invaders, but the Roman soldiers' equipment, which consisted of a bronze and iron <b>helmet</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_galea"></div>, an <b>armour</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_lorica"></div> and <b>boots</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_caligae"></div>, was better than the Iceni's. So the Romans won, Boudicca was defeated, and she chose to commit suicide instead of being imprisoned and becoming a Roman slave.
+            </p>
+            <p>
+                The statue represents Boudicca, dressed in a long <b>tunic</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_tunica"></div> with long <b>hair</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_coma"></div>, standing on a <b>chariot</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_biga"></div> pulled by two horses. She holds a <b>spear</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_hasta"></div> in her right hand while the left one is pointed skywards. Thomas Thornycroft, the artist who sculpted the statue, probably wanted to represent Boudicca's <b>firmness</b> <div class="drop-zone h-10 w-32 text-lg" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="c_constantia"></div> while leading her people against the conquerors.
+            </p>
+        </div>
+
+        <div class="flex justify-center gap-8 mt-8">
+            <button onclick="goToSlide(12)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(14)" class="nav-btn">AVANTI</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 14: CRUCIVERBA INTERATTIVO -->
+<div id="slide-14" class="slide-container">
+    <div class="w-[95%] max-w-[1600px] space-y-10 flex flex-col items-center">
+        <div class="text-center">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif uppercase tracking-widest mb-4">Crossword Puzzle</h2>
+            <p class="text-slate-300 text-3xl italic">Leggi le definizioni in inglese e completa il cruciverba scrivendo le parole latine!</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-12 w-full mt-6 justify-center items-start">
+            <!-- Indizi -->
+            <div class="flex-1 bg-slate-800 p-8 rounded-[2rem] shadow-xl border-2 border-slate-700 text-white text-xl max-h-[700px] overflow-y-auto space-y-8">
+                <div>
+                    <h3 class="text-3xl font-bold text-teal-400 mb-4 uppercase border-b border-slate-600 pb-2">Down</h3>
+                    <ul class="space-y-4 leading-relaxed">
+                        <li><b>1.</b> The king's wife.</li>
+                        <li><b>2.</b> A weapon consisting of a long pole with a sharp metal point attached to the end.</li>
+                        <li><b>3.</b> A loose garment, typically sleeveless and reaching to the knees.</li>
+                        <li><b>4.</b> The island consisting of England, Scotland, and Wales.</li>
+                        <li><b>5.</b> The metal coverings formerly worn to protect the body in battle.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-3xl font-bold text-teal-400 mb-4 uppercase border-b border-slate-600 pb-2 mt-8">Across</h3>
+                    <ul class="space-y-4 leading-relaxed">
+                        <li><b>6.</b> The part of the world that consists of ground, rather than sea or air.</li>
+                        <li><b>7.</b> A fight between armed forces.</li>
+                        <li><b>8.</b> A two-wheeled vehicle drawn by horses.</li>
+                        <li><b>9.</b> A fitted covering (as of leather or rubber) for the foot that usually reaches above the ankle.</li>
+                        <li><b>10.</b> The quality of being strong and determined.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Griglia Cruciverba -->
+            <div class="flex-shrink-0 bg-slate-900 p-6 rounded-[2rem] shadow-2xl border-4 border-slate-700">
+                <div id="crossword-grid" class="relative" style="width: 500px; height: 750px;"></div>
+                <div class="mt-8 flex justify-center">
+                    <button onclick="checkCrossword()" class="bg-green-600 hover:bg-green-500 text-white font-bold py-4 px-8 rounded-full shadow-lg transition-colors border-none text-2xl">Verifica Cruciverba</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-8 mt-10">
+            <button onclick="goToSlide(13)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(15)" class="nav-btn">AVANTI</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 15: VERBS MATCH -->
+<div id="slide-15" class="slide-container">
+    <div class="w-[95%] max-w-[1400px] space-y-12 flex flex-col items-center">
+        <div class="text-center">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif uppercase tracking-widest mb-4">Learning Verbs</h2>
+            <p class="text-slate-300 text-3xl italic">Abbina la corretta traduzione in inglese ai verbi latini!</p>
+        </div>
+
+        <div class="drag-bank" id="word-bank-verbs">
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="vb_stand">to stand</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="vb_see">to see</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="vb_fight">to fight</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="vb_conquer">to conquer</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="vb_win">to win</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="vb_live">to live</div>
+            <div class="drag-item text-2xl py-3 px-6" draggable="true" ondragstart="drag(event)" id="vb_kill">to kill</div>
+        </div>
+
+        <div class="w-full flex flex-col gap-6 bg-slate-800 p-12 rounded-[2rem] shadow-2xl border-2 border-slate-700 text-3xl text-white">
+            <div class="flex items-center justify-between border-b border-slate-600 pb-5">
+                <span class="italic font-serif text-teal-300">occīdo, -is, -ĕre</span>
+                <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="vb_kill"></div>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-5">
+                <span class="italic font-serif text-teal-300">occŭpo, -as, -are</span>
+                <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="vb_conquer"></div>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-5">
+                <span class="italic font-serif text-teal-300">pugno, -as, -are</span>
+                <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="vb_fight"></div>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-5">
+                <span class="italic font-serif text-teal-300">sto, -as, -are</span>
+                <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="vb_stand"></div>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-5">
+                <span class="italic font-serif text-teal-300">video, -es, -ēre</span>
+                <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="vb_see"></div>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-5">
+                <span class="italic font-serif text-teal-300">vinco, -is, -ĕre</span>
+                <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="vb_win"></div>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-600 pb-5">
+                <span class="italic font-serif text-teal-300">vivo, -is, -ĕre</span>
+                <div class="drop-zone h-14 w-48" ondrop="drop(event)" ondragover="allowDrop(event)" data-answer="vb_live"></div>
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-8 mt-12">
+            <button onclick="goToSlide(14)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(16)" class="nav-btn">AVANTI</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 16: GRAMMAR MCQ -->
+<div id="slide-16" class="slide-container">
+    <div class="w-[95%] max-w-[1400px] space-y-12 flex flex-col items-center">
+        <div class="text-center">
+            <h2 class="text-5xl font-bold text-teal-400 font-serif uppercase tracking-widest mb-4">Comparing Latin & English</h2>
+            <p class="text-slate-300 text-3xl italic">Clicca sulla corretta traduzione latina del verbo in ogni frase!</p>
+        </div>
+
+        <div class="w-full flex flex-col gap-8 bg-slate-800 p-12 rounded-[2rem] shadow-2xl border-2 border-slate-700 text-2xl text-white">
+            
+            <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-600 pb-6 gap-6">
+                <span>1. The Romans <span class="font-bold text-teal-300">win</span> the battle.</span>
+                <div class="flex gap-4">
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">vincit</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">vincuntur</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, true)">vincunt</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-600 pb-6 gap-6">
+                <span>2. Boudicca's husband <span class="font-bold text-teal-300">is killed</span>.</span>
+                <div class="flex gap-4">
+                    <button class="mcq-btn" onclick="checkMCQ(this, true)">occiditur</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">occidis</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">occidere</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-600 pb-6 gap-6">
+                <span>3. The queen and her people <span class="font-bold text-teal-300">fight</span> together.</span>
+                <div class="flex gap-4">
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">pugnamus</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">pugnamini</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, true)">pugnant</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-600 pb-6 gap-6">
+                <span>4. We <span class="font-bold text-teal-300">see</span> a statue of a queen.</span>
+                <div class="flex gap-4">
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">videamur</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, true)">videmus</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">vident</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-600 pb-6 gap-6">
+                <span>5. You <span class="font-bold text-teal-300">live</span> in this land, Iceni.</span>
+                <div class="flex gap-4">
+                    <button class="mcq-btn" onclick="checkMCQ(this, true)">vivitis</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">vivit</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">vivunt</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <span>6. The land <span class="font-bold text-teal-300">is occupied</span> by the Romans.</span>
+                <div class="flex gap-4">
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">occuparis</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, true)">occupatur</button>
+                    <button class="mcq-btn" onclick="checkMCQ(this, false)">occupant</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="flex justify-center gap-8 mt-12">
+            <button onclick="goToSlide(15)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(17)" class="nav-btn">AVANTI</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCHERMATA 17: OUTRO / CONGRATULAZIONI -->
+<div id="slide-17" class="slide-container">
+    <div class="w-[95%] max-w-[1400px] flex flex-col items-center text-center space-y-12">
+        <div class="symbol-box mb-6">
+            <i data-lucide="award" class="symbol-icon" style="color: #fbbf24;"></i>
+        </div>
+        <h2 class="text-[5rem] font-black text-yellow-400 font-serif uppercase tracking-widest leading-none">Optime Fecistis!</h2>
+        <h3 class="text-5xl font-bold text-white font-serif">Congratulations, Legionaries!</h3>
+        <p class="text-3xl text-slate-300 leading-relaxed max-w-4xl mt-8">
+            You have successfully completed the training. Your knowledge of Roman Britain and the Latin language is now worthy of the Emperor!
+        </p>
+        <p class="text-2xl text-rose-400 italic font-serif mt-6">
+            (Avete completato l'addestramento con successo. Siete dei veri soldati di Roma!)
+        </p>
+        <div class="flex justify-center gap-8 mt-16">
+            <button onclick="goToSlide(16)" class="back-btn">INDIETRO</button>
+            <button onclick="goToSlide(1)" class="nav-btn bg-green-600 hover:bg-green-500 border-none shadow-none">TORNA ALL'INIZIO</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Inizializza le icone Lucide
+    lucide.createIcons();
+
+    // --- Logica Musica di Sottofondo ---
+    let musicStarted = false;
+    const bgMusic = document.getElementById('bg-music');
+    bgMusic.volume = 0.2; 
+
+    function toggleMusic() {
+        const btn = document.getElementById('music-toggle');
+        if (bgMusic.paused) {
+            bgMusic.play();
+            btn.innerHTML = '<i data-lucide="volume-2" style="width: 28px; height: 28px;"></i>';
+            musicStarted = true;
+        } else {
+            bgMusic.pause();
+            btn.innerHTML = '<i data-lucide="volume-x" style="width: 28px; height: 28px;"></i>';
+        }
+        lucide.createIcons();
+    }
+
+    // --- COSTRUZIONE CRUCIVERBA ---
+    window.onload = function() {
+        buildCrossword();
+    };
+
+    function buildCrossword() {
+        const container = document.getElementById('crossword-grid');
+        if (!container) return;
+        container.innerHTML = '';
+        
+        const cwWords = [
+            { num: 1, word: 'REGINA', x: 4, y: 1, dir: 'd' },
+            { num: 2, word: 'HASTA', x: 7, y: 1, dir: 'd' },
+            { num: 3, word: 'TUNICA', x: 2, y: 4, dir: 'd' },
+            { num: 4, word: 'BRITANNIA', x: 5, y: 7, dir: 'd' },
+            { num: 5, word: 'LORICA', x: 9, y: 6, dir: 'd' },
+            { num: 6, word: 'TERRA', x: 3, y: 2, dir: 'a' },
+            { num: 7, word: 'PUGNA', x: 1, y: 5, dir: 'a' },
+            { num: 8, word: 'BIGA', x: 4, y: 9, dir: 'a' },
+            { num: 9, word: 'CALIGA', x: 4, y: 11, dir: 'a' },
+            { num: 10, word: 'CONSTANTIA', x: 0, y: 15, dir: 'a' }
+        ];
+
+        const cells = {};
+        cwWords.forEach(w => {
+            for(let i = 0; i < w.word.length; i++) {
+                let cx = w.dir === 'a' ? w.x + i : w.x;
+                let cy = w.dir === 'd' ? w.y + i : w.y;
+                let key = cx + ',' + cy;
+                if (!cells[key]) cells[key] = { x: cx, y: cy, char: w.word[i], nums: [] };
+                if (i === 0) cells[key].nums.push(w.num);
+            }
+        });
+
+        const cellSize = 50;
+        for (let key in cells) {
+            let cell = cells[key];
+            let div = document.createElement('div');
+            div.className = 'absolute border-2 border-slate-500 bg-slate-800 flex items-center justify-center transition-colors';
+            div.style.left = (cell.x * cellSize) + 'px';
+            div.style.top = ((cell.y - 1) * cellSize) + 'px';
+            div.style.width = cellSize + 'px';
+            div.style.height = cellSize + 'px';
+
+            let input = document.createElement('input');
+            input.type = 'text';
+            input.maxLength = 1;
+            input.className = 'w-full h-full bg-transparent text-center text-white font-bold text-3xl outline-none uppercase cw-input';
+            input.dataset.char = cell.char;
+            
+            input.addEventListener('input', function() {
+                this.value = this.value.toUpperCase();
+            });
+
+            div.appendChild(input);
+
+            if (cell.nums.length > 0) {
+                let span = document.createElement('span');
+                span.className = 'absolute top-0 left-0 text-sm text-teal-300 font-bold px-1 pointer-events-none leading-none pt-1';
+                span.innerText = cell.nums.join(',');
+                div.appendChild(span);
+            }
+            container.appendChild(div);
+        }
+    }
+
+    function checkCrossword() {
+        let inputs = document.querySelectorAll('.cw-input');
+        let allCorrect = true;
+        inputs.forEach(inp => {
+            if (inp.value.toUpperCase() !== inp.dataset.char) {
+                allCorrect = false;
+                inp.parentElement.classList.add('border-red-500', 'bg-red-900/30');
+                inp.parentElement.classList.remove('border-green-500', 'bg-green-900/30', 'border-slate-500', 'bg-slate-800');
+            } else {
+                inp.parentElement.classList.remove('border-red-500', 'bg-red-900/30', 'border-slate-500', 'bg-slate-800');
+                inp.parentElement.classList.add('border-green-500', 'bg-green-900/30');
+            }
+        });
+        if (allCorrect) alert('Victoria! Cruciverba completato perfettamente!');
+        else alert('Attenzione, ci sono degli errori! Correggi le caselle in rosso.');
+    }
+
+    // --- Navigazione ---
+    function goToSlide(n) {
+        document.querySelectorAll('.slide-container').forEach(s => s.classList.remove('slide-active'));
+        document.getElementById('slide-' + n).classList.add('slide-active');
+        window.scrollTo(0, 0);
+
+        if (!musicStarted && n === 2) {
+            const btn = document.getElementById('music-toggle');
+            bgMusic.play().then(() => {
+                btn.innerHTML = '<i data-lucide="volume-2" style="width: 28px; height: 28px;"></i>';
+                lucide.createIcons();
+                musicStarted = true;
+            }).catch(e => console.log("Autoplay bloccato dal browser"));
+        }
+
+        // Avvio dei giochi
+        if (n === 7) {
+            startWarGame();
+        } else {
+            stopWarGame();
+        }
+
+        if (n === 12) {
+            startLatinGame();
+        } else {
+            stopLatinGame();
+        }
+    }
+
+    // --- Logica Drag and Drop (Auto-Correttiva) ---
+    function allowDrop(ev) {
+        ev.preventDefault();
+        if(ev.target.classList.contains('drop-zone')) {
+            ev.target.classList.add('hover-active');
+        }
+    }
+
+    function drag(ev) {
+        ev.dataTransfer.setData("text", ev.target.id);
+    }
+
+    function drop(ev) {
+        ev.preventDefault();
+        
+        if(ev.target.classList.contains('drop-zone')) {
+            ev.target.classList.remove('hover-active');
+            var data = ev.dataTransfer.getData("text");
+            var draggedElement = document.getElementById(data);
+            var expectedAnswer = ev.target.getAttribute("data-answer");
+
+            if (data === expectedAnswer) {
+                ev.target.appendChild(draggedElement);
+                draggedElement.setAttribute("draggable", "false"); 
+                draggedElement.style.cursor = "default";
+                draggedElement.style.backgroundColor = "#22c55e"; 
+                draggedElement.style.boxShadow = "0 4px 0px #166534";
+                ev.target.style.borderBottomColor = "#22c55e";
+            } else {
+                ev.target.style.borderBottomColor = "#ef4444"; 
+                setTimeout(() => {
+                    if (ev.target.children.length === 0) {
+                        ev.target.style.borderBottomColor = "#e11d48"; 
+                    }
+                }, 500);
+            }
+        }
+    }
+
+    document.querySelectorAll('.drop-zone').forEach(zone => {
+        zone.addEventListener('dragleave', function(e) {
+            this.classList.remove('hover-active');
+        });
+    });
+
+    // --- Logica Esercizio Multiple Choice (Grammar) ---
+    function checkMCQ(btn, isCorrect) {
+        const parent = btn.parentElement;
+        parent.querySelectorAll('button').forEach(b => {
+            b.classList.remove('bg-green-600', 'bg-red-600', 'border-green-400', 'border-red-400');
+            b.classList.add('bg-slate-700', 'border-slate-600');
+        });
+        
+        if(isCorrect) {
+            btn.classList.remove('bg-slate-700', 'border-slate-600');
+            btn.classList.add('bg-green-600', 'border-green-400');
+        } else {
+            btn.classList.remove('bg-slate-700', 'border-slate-600');
+            btn.classList.add('bg-red-600', 'border-red-400');
+        }
+    }
+
+
+    // ==========================================
+    // GIOCO 1: SURVIVE THE REVOLT (Tastiera)
+    // ==========================================
+    let warCanvas, warCtx, warGameLoop;
+    let warPlayer = { x: 460, y: 500, size: 80, speed: 12 };
+    let warSwords = [];
+    let warScore = 0;
+    let isWarGameOver = false;
+    let warKeys = { left: false, right: false };
+
+    function startWarGame() {
+        warCanvas = document.getElementById('warGameCanvas');
+        if (!warCanvas) return;
+        warCtx = warCanvas.getContext('2d');
+        document.getElementById('warGameOverScreen').classList.add('hidden');
+        document.getElementById('warGameOverScreen').classList.remove('flex');
+
+        warPlayer.x = 460;
+        warSwords = [];
+        warScore = 0;
+        isWarGameOver = false;
+
+        if (warGameLoop) cancelAnimationFrame(warGameLoop);
+        updateWarGame();
+    }
+
+    function stopWarGame() {
+        isWarGameOver = true;
+        if (warGameLoop) cancelAnimationFrame(warGameLoop);
+    }
+
+    function updateWarGame() {
+        if (isWarGameOver) return;
+        warCtx.clearRect(0, 0, warCanvas.width, warCanvas.height);
+
+        // Score Timer
+        warScore++;
+
+        // Player Movement
+        if (warKeys.left) warPlayer.x -= warPlayer.speed;
+        if (warKeys.right) warPlayer.x += warPlayer.speed;
+
+        if (warPlayer.x < 0) warPlayer.x = 0;
+        if (warPlayer.x + warPlayer.size > warCanvas.width) warPlayer.x = warCanvas.width - warPlayer.size;
+
+        // Draw Player
+        warCtx.font = '70px Arial';
+        warCtx.textAlign = 'left';
+        warCtx.textBaseline = 'top';
+        warCtx.fillText('🛡️', warPlayer.x, warPlayer.y);
+
+        // Spawn Swords
+        if (Math.random() < 0.05) { 
+            warSwords.push({
+                x: Math.random() * (warCanvas.width - 50),
+                y: -50,
+                speed: 4 + Math.random() * 5 
+            });
+        }
+
+        // Update Swords
+        for (let i = warSwords.length - 1; i >= 0; i--) {
+            let s = warSwords[i];
+            if (!s) continue;
+            
+            s.y += s.speed;
+            
+            warCtx.font = '50px Arial';
+            warCtx.fillText('⚔️', s.x, s.y);
+
+            // Collision (Hitbox for Shield vs Sword)
+            if (s.y + 40 > warPlayer.y && s.y < warPlayer.y + warPlayer.size &&
+                s.x + 40 > warPlayer.x && s.x < warPlayer.x + warPlayer.size) { 
+                
+                // Game Over!
+                endWarGame();
+                return;
+            } else if (s.y > warCanvas.height) {
+                warSwords.splice(i, 1); 
+            }
+        }
+
+        // Draw Score
+        warCtx.fillStyle = '#facc15';
+        warCtx.font = 'bold 24px Inter';
+        warCtx.fillText('Survival Time: ' + Math.floor(warScore/60) + 's', 20, 20);
+
+        warGameLoop = requestAnimationFrame(updateWarGame);
+    }
+
+    function endWarGame() {
+        isWarGameOver = true;
+        document.getElementById('warFinalScore').innerText = Math.floor(warScore/60);
+        const screen = document.getElementById('warGameOverScreen');
+        screen.classList.remove('hidden');
+        screen.classList.add('flex');
+    }
+
+    // ==========================================
+    // GIOCO 2: CATCH THE TRANSLATION (Sequenza)
+    // ==========================================
+    let latinCanvas, latinCtx, latinGameLoop;
+    let latinPlayer = { x: 470, y: 520, size: 80, speed: 12 };
+    let latinWords = [];
+    let isLatinGameOver = false;
+    let latinKeys = { left: false, right: false };
+    let mistakeFlash = 0;
+
+    const sequence = [
+        { latin: 'caliga, -ae', trans: 'boot / stivale' },
+        { latin: 'galea, -ae', trans: 'helmet / elmo' },
+        { latin: 'constantia, -ae', trans: 'firmness / costanza' },
+        { latin: 'coma, -ae', trans: 'hair / capelli' },
+        { latin: 'lorica, -ae', trans: 'armour / armatura' }
+    ];
+    let currentStage = 0;
+
+    const wrongTranslations = [
+        'chariot / biga', 'spear / lancia', 'history / storia',
+        'battle / battaglia', 'family / famiglia', 'queen / regina',
+        'woman / donna', 'land / terra', 'daughter / figlia', 'tunic / tunica'
+    ];
+
+    // GESTIONE TASTIERA GLOBALE
+    document.addEventListener('keydown', (e) => {
+        // Logica Slide 7 (War Game)
+        if (document.getElementById('slide-7').classList.contains('slide-active') && !isWarGameOver) {
+            if (e.key === 'ArrowLeft') { warKeys.left = true; e.preventDefault(); }
+            if (e.key === 'ArrowRight') { warKeys.right = true; e.preventDefault(); }
+        }
+        // Logica Slide 12 (Latin Game)
+        if (document.getElementById('slide-12').classList.contains('slide-active') && !isLatinGameOver) {
+            if (e.key === 'ArrowLeft') { latinKeys.left = true; e.preventDefault(); }
+            if (e.key === 'ArrowRight') { latinKeys.right = true; e.preventDefault(); }
+        }
+    });
+
+    document.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft') { warKeys.left = false; latinKeys.left = false; }
+        if (e.key === 'ArrowRight') { warKeys.right = false; latinKeys.right = false; }
+    });
+
+    function startLatinGame() {
+        latinCanvas = document.getElementById('latinGameCanvas');
+        if (!latinCanvas) return;
+        latinCtx = latinCanvas.getContext('2d');
+        document.getElementById('latinGameOverScreen').classList.add('hidden');
+        document.getElementById('latinGameOverScreen').classList.remove('flex');
+
+        latinPlayer.x = 460;
+        latinWords = [];
+        currentStage = 0;
+        isLatinGameOver = false;
+        mistakeFlash = 0;
+
+        if (latinGameLoop) cancelAnimationFrame(latinGameLoop);
+        updateLatinGame();
+    }
+
+    function stopLatinGame() {
+        isLatinGameOver = true;
+        if (latinGameLoop) cancelAnimationFrame(latinGameLoop);
+    }
+
+    function updateLatinGame() {
+        if (isLatinGameOver) return;
+        latinCtx.clearRect(0, 0, latinCanvas.width, latinCanvas.height);
+
+        if (mistakeFlash > 0) {
+            latinCtx.fillStyle = "rgba(225, 29, 72, 0.4)";
+            latinCtx.fillRect(0, 0, latinCanvas.width, latinCanvas.height);
+            mistakeFlash--;
+        }
+
+        latinCtx.fillStyle = '#fbbf24';
+        latinCtx.font = 'bold 42px Cinzel';
+        latinCtx.textAlign = 'center';
+        latinCtx.textBaseline = 'top';
+        latinCtx.fillText('Trova: ' + sequence[currentStage].latin, latinCanvas.width / 2, 20);
+
+        latinCtx.fillStyle = '#94a3b8';
+        latinCtx.font = 'bold 22px Inter';
+        latinCtx.fillText(`Progresso: ${currentStage + 1} / 5`, latinCanvas.width / 2, 75);
+
+        if (latinKeys.left) latinPlayer.x -= latinPlayer.speed;
+        if (latinKeys.right) latinPlayer.x += latinPlayer.speed;
+
+        if (latinPlayer.x < 0) latinPlayer.x = 0;
+        if (latinPlayer.x + latinPlayer.size > latinCanvas.width) latinPlayer.x = latinCanvas.width - latinPlayer.size;
+
+        latinCtx.font = '70px Arial';
+        latinCtx.textAlign = 'left';
+        latinCtx.textBaseline = 'top';
+        latinCtx.fillText('🛡️', latinPlayer.x, latinPlayer.y);
+
+        if (Math.random() < 0.025) { 
+            let isCorrect = Math.random() > 0.6; 
+            let wordText = isCorrect ? sequence[currentStage].trans : wrongTranslations[Math.floor(Math.random() * wrongTranslations.length)];
+            
+            latinWords.push({
+                x: 20 + Math.random() * (latinCanvas.width - 300),
+                y: -40,
+                text: wordText,
+                isCorrect: isCorrect,
+                speed: 3 + Math.random() * 3 
+            });
+        }
+
+        let shouldReset = false;
+        let hasWon = false;
+
+        for (let i = latinWords.length - 1; i >= 0; i--) {
+            let w = latinWords[i];
+            if (!w) continue;
+            
+            w.y += w.speed;
+            
+            latinCtx.font = 'bold 30px Inter';
+            let textWidth = latinCtx.measureText(w.text).width;
+            
+            latinCtx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+            latinCtx.fillRect(w.x - 10, w.y - 5, textWidth + 20, 40);
+            
+            latinCtx.fillStyle = '#f8fafc';
+            latinCtx.fillText(w.text, w.x, w.y);
+
+            if (w.y + 30 > latinPlayer.y && w.y < latinPlayer.y + latinPlayer.size &&
+                w.x + textWidth > latinPlayer.x && w.x < latinPlayer.x + latinPlayer.size) { 
+                
+                if (w.isCorrect) {
+                    currentStage++;
+                    shouldReset = true;
+                    if (currentStage >= sequence.length) hasWon = true;
+                } else {
+                    currentStage = 0;
+                    mistakeFlash = 20; 
+                    shouldReset = true;
+                }
+                break; 
+            } else if (w.y > latinCanvas.height) {
+                latinWords.splice(i, 1); 
+            }
+        }
+
+        if (hasWon) {
+            winLatinGame();
+            return;
+        }
+
+        if (shouldReset) {
+            latinWords = []; 
+        }
+
+        latinGameLoop = requestAnimationFrame(updateLatinGame);
+    }
+
+    function winLatinGame() {
+        isLatinGameOver = true;
+        const screen = document.getElementById('latinGameOverScreen');
+        screen.classList.remove('hidden');
+        screen.classList.add('flex');
+    }
+
+</script>
+</body>
+</html>
